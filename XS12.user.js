@@ -61,6 +61,7 @@ function zipAndMin(napArr1, napArr2) {
 
 var ls = localStorage;
 var realm = xpCookie('last_realm');
+var urlManager = "/" + realm + "/main/user/privat/persondata/knowledge";
 var getUrls = [];
 var finUrls = [];
 var xcallback = [];
@@ -88,17 +89,9 @@ var equipfilter = [];
 
 function getUnitImage(html) {
     try {
-        return html.find('a[href$="/knowledge"] .ico').attr('class').trim().split(/\s+/).find(item => item.startsWith('qa-'));
+        return html.find('.bg-image').attr('class').match(/bgunit-(\w+)_/)[1];
     } catch (e) {
-        return $(html).find('a[href$="/knowledge"] .ico').attr('class').trim().split(/\s+/).find(item => item.startsWith('qa-'));
-    }
-}
-
-function getUnitSize(html) {
-    try {
-        return html.match(/bgunit-\w+_(\d+)/)[1];
-    } catch (e) {
-        return $(html).find("html").html().match(/bgunit-\w+_(\d+)/)[1];
+        return $(html).find('.bg-image').attr('class').match(/bgunit-(\w+)_/)[1];
     }
 }
 
@@ -527,40 +520,40 @@ function map(html, url, page) {
         }
     } else if (page === "main") {
         mapped[url] = {
-            employees: numberfy($html.find(".unit_box:has(.fa-users) tr:eq(0) td:eq(1)").text()),
-            salaryNow: numberfy($html.find(".unit_box:has(.fa-users) tr:eq(2) td:eq(1)").text()),
-            salaryCity: numberfy($html.find(".unit_box:has(.fa-users) tr:eq(3) td:eq(1)").text()),
-            skillNow: numberfy($html.find(".unit_box:has(.fa-users) tr:eq(4) td:eq(1)").text()),
-            skillReq: numberfy($html.find(".unit_box:has(.fa-users) tr:eq(5) td:eq(1)").text()),
-            equipNum: numberfy($html.find(".unit_box:has(.fa-cogs) tr:eq(0) td:eq(1)").text()),
-            equipMax: numberfy($html.find(".unit_box:has(.fa-cogs) tr:eq(1) td:eq(1)").text()),
-            equipQual: numberfy($html.find(".unit_box:has(.fa-cogs) tr:eq(2) td:eq(1)").text()),
-            equipReq: numberfy($html.find(".unit_box:has(.fa-cogs) tr:eq(3) td:eq(1)").text()),
-            equipWearBlack: numberfy($html.find(".unit_box:has(.fa-cogs) tr:eq(4) td:eq(1)").text().split("(")[1]),
-            equipWearRed: $html.find(".unit_box:has(.fa-cogs) tr:eq(4) td:eq(1) span").length === 1,
-            managerPic: $html.find(".unit_box:has(.fa-user) ul img").attr("src"),
-            qual: numberfy($html.find(".unit_box:has(.fa-user) tr:eq(1) td:eq(1)").text()),
-            techLevel: numberfy($html.find(".unit_box:has(.fa-industry) tr:eq(3) td:eq(1)").text()),
-            maxEmployees: numberfy($html.find(".unit_box:has(.fa-user) tr:eq(2) td:eq(1)").text()),
-            img: getUnitImage(html),
-            size: numberfy(getUnitSize(html)),
-            extendInProgress: !!$html.find("div[class=\"unit-upgrade-info\"]").length,
-            hasBooster: !$html.find("[src='/img/artefact/icons/color/production.gif']").length,
-            hasAgitation: !$html.find("[src='/img/artefact/icons/color/politics.gif']").length,
-            onHoliday: !!$html.find("[href$=unset]").length,
-            isStore: !!$html.find("[href$=trading_hall]").length,
-            departments: numberfy($html.find("tr:contains('Number of departments') td:eq(1)").text()),
-            visitors: numberfy($html.find("tr:contains('Number of visitors') td:eq(1)").text())
+            employees: numberfy($json.employee_count),
+            salaryNow: numberfy($json.employee_salary),
+            salaryCity: numberfy($json.city_salary),
+            skillNow: numberfy($json.employee_level),
+            skillReq: numberfy($json.employee_level_required),
+            equipNum: numberfy($json.equipment_count),
+            equipMax: numberfy($json.equipment_max),
+            equipQual: numberfy($json.equipment_quality),
+            equipReq: numberfy($json.equipment_quality_required),
+            equipWearBlack: numberfy($json.equipment_wear),
+            equipWearRed: numberfy($json.equipment_wear) > 1,
+            managerPic: "qa-" + $json.knowledge_area_kind,
+            qual: numberfy($json.competence_value),
+            techLevel: numberfy($json.technology_level),
+            maxEmployees: numberfy($json.employee_max),
+            img: $json.unit_class_kind,
+            size: numberfy($json.size),
+            extendInProgress: numberfy($json.upgrade_time_to_finish) > 0,
+            hasBooster: 0,
+            hasAgitation: 0,
+            onHoliday: $json.on_holiday === "t",
+            isStore: numberfy($json.trading_square) > 0,
+            departments: numberfy($json.section_count),
+            visitors: numberfy($json.customers_count)
         }
     } else if (page === "salary") {
         mapped[url] = {
-            employees: numberfy($html.find("#quantity").val()),
-            form: $html.filter("form"),
-            salaryNow: numberfy($html.find("#salary").val()),
-            salaryCity: numberfy($html.find("tr:nth-child(3) > td").text().split("$")[1]),
-            skillNow: numberfy($html.find("#apprisedEmployeeLevel").text()),
-            skillCity: numberfy($html.find("div span[id]:eq(1)").text().match(/[0-9]+(\.[0-9]+)?/)[0]),
-            skillReq: numberfy($html.find("div span[id]:eq(1)").text().split(",")[1].match(/(\d|\.)+/))
+            employees: numberfy($html.find('input[name="employee_count"]').val()),
+            form: $html.find('form[name="employee-salary"]'),
+            salaryNow: numberfy($html.find('input[name="employee_salary"]').val()),
+            salaryCity: numberfy($html.find('ul[data-name="employee_data"] li:nth-child(4) span').text()),
+            skillNow: numberfy($html.find('ul[data-name="employee_data"] li:nth-child(5) span').text()),
+            skillCity: numberfy($html.find('ul[data-name="employee_data"] li:nth-child(6) span').text()),
+            skillReq: numberfy($html.find('ul[data-name="employee_data"] li:nth-child(7) span').text())
         }
     } else if (page === "training") {
         mapped[url] = {
@@ -1182,6 +1175,10 @@ if (realm.toLowerCase() == 'anna') {
     subType.mine[1] = subType.workshop[1];
     subType.workshop[0] = tmpSubTypeMineVal0;
     subType.workshop[1] = tmpSubTypeMineVal1;
+}
+
+function getManagerIndex(unitManagerPic) {
+    return mapped[urlManager].pic.findIndex(item => item.includes(unitManagerPic));
 }
 
 function salePrice(type, subid, choice) {
@@ -2437,9 +2434,9 @@ function storeSupply(type, subid, choice) {
 }
 
 function salary(type, subid, choice) {
-    var url = "/" + realm + "/window/unit/employees/engage/" + subid;
-    var urlMain = "/" + realm + "/main/unit/view/" + subid + "?old";
-    var urlManager = "/" + realm + "/main/user/privat/persondata/knowledge?old";
+    var url = "/api/" + realm + "/main/unit/employee/info?id=" + subid + "&tpl=unit%2Fsummary%2Fmodal%2Femployee&employee_required=0&app=adapter_vrt&format=html";
+    var urlPost = "/api/" + realm + "/main/unit/employee/update?app=adapter_vrt&format=json";
+    var urlMain = "/api/" + realm + "/main/unit/info?id=" + subid + "&format=json";
     var getcount = 0;
 
     if (choice[0] === 1) {
@@ -2467,7 +2464,7 @@ function salary(type, subid, choice) {
 
         if (mapped[url].salaryNow === 0) {
             change = true;
-            mapped[url].form.find("#salary").val(mapped[url].salaryCity);
+            mapped[url].form.find('input[name="employee_salary"]').val(mapped[url].salaryCity);
         } else if (choice[0] === 1 && (mapped[url].skillNow !== mapped[url].skillReq || (choice[1] === 4 && mapped[url].salaryNow < (mapped[url].salaryCity + .005)) || (choice[1] !== 3 && choice[1] !== 2 && mapped[url].salaryNow > (mapped[url].salaryCity - .005) * 5) || (choice[1] !== 3 && choice[1] !== 1 && mapped[url].salaryNow < (mapped[url].salaryCity + .005) * 0.8))) {
             //"Required"
             change = true;
@@ -2481,10 +2478,10 @@ function salary(type, subid, choice) {
             if (choice[1] !== 3 && choice[1] !== 2) {
                 mapped[url].salaryNow = Math.min(mapped[url].salaryNow, (mapped[url].salaryCity - .005) * 5);
             }
-            mapped[url].form.find("#salary").val(mapped[url].salaryNow);
+            mapped[url].form.find('input[name="employee_salary"]').val(mapped[url].salaryNow);
         } else if (choice[0] === 2) {
             //"Target"
-            var managerIndex = mapped[urlManager].pic.indexOf(subType[mapped[urlMain].img][2]);
+            var managerIndex = getManagerIndex(mapped[urlMain].managerPic);
             var skillReq = calcSkill(mapped[url].employees, subType[mapped[urlMain].img][0], mapped[urlManager].base[managerIndex]);
             skillReq = Math.floor(skillReq * 100) / 100;
             skillReq = Math.max(skillReq, mapped[url].skillReq);
@@ -2501,12 +2498,12 @@ function salary(type, subid, choice) {
                 if (choice[1] !== 3 && choice[1] !== 2) {
                     mapped[url].salaryNow = Math.min(mapped[url].salaryNow, (mapped[url].salaryCity - .005) * 5);
                 }
-                mapped[url].form.find("#salary").val(mapped[url].salaryNow);
+                mapped[url].form.find('input[name="employee_salary"]').val(mapped[url].salaryNow);
             }
 
         } else if (choice[0] === 3) {
             //"Maximum"
-            var managerIndex = mapped[urlManager].pic.indexOf(subType[mapped[urlMain].img][2]);
+            var managerIndex = getManagerIndex(mapped[urlMain].managerPic);
             var skillReq = calcSkill(mapped[url].employees, subType[mapped[urlMain].img][0], mapped[urlManager].base[managerIndex] + mapped[urlManager].bonus[managerIndex]);
             skillReq = Math.floor(skillReq * 100) / 100;
 
@@ -2522,11 +2519,11 @@ function salary(type, subid, choice) {
                 if (choice[1] !== 3 && choice[1] !== 2) {
                     mapped[url].salaryNow = Math.min(mapped[url].salaryNow, (mapped[url].salaryCity - .005) * 5);
                 }
-                mapped[url].form.find("#salary").val(mapped[url].salaryNow);
+                mapped[url].form.find('input[name="employee_salary"]').val(mapped[url].salaryNow);
             }
         } else if (choice[0] === 4) {
             //"Overflow"
-            var managerIndex = mapped[urlManager].pic.indexOf(subType[mapped[urlMain].img][2]);
+            var managerIndex = getManagerIndex(mapped[urlMain].managerPic);
             var manager = mapped[urlManager].base[managerIndex] + mapped[urlManager].bonus[managerIndex];
             var factor3 = subType[mapped[urlMain].img][1];
             var managerNew = manager * calcOverflowTop1(mapped[urlMain].maxEmployees, factor3, manager);
@@ -2545,7 +2542,7 @@ function salary(type, subid, choice) {
                 if (choice[1] !== 3 && choice[1] !== 2) {
                     mapped[url].salaryNow = Math.min(mapped[url].salaryNow, (mapped[url].salaryCity - .005) * 5);
                 }
-                mapped[url].form.find("#salary").val(mapped[url].salaryNow);
+                mapped[url].form.find('input[name="employee_salary"]').val(mapped[url].salaryNow);
             }
         } else if (choice[0] >= 5 && choice[0] <= 13) {
             //"20%top1", "30%top1", "39%top1", "50%top1", "60%top1", "69%top1", "119%top1", "139%top1", "130%top1"
@@ -2568,7 +2565,7 @@ function salary(type, subid, choice) {
                 loadPercent = 130;
             }
 
-            var managerIndex = mapped[urlManager].pic.indexOf(subType[mapped[urlMain].img][2]);
+            var managerIndex = getManagerIndex(mapped[urlMain].managerPic);
             var skillReq = mapped[url].skillReq;
             var load = mapped[url].employees / calcEmployees(skillReq, subType[mapped[urlMain].img][0], mapped[urlManager].base[managerIndex] + mapped[urlManager].bonus[managerIndex]) * 100;
             while (load < loadPercent) {
@@ -2591,12 +2588,12 @@ function salary(type, subid, choice) {
                 if (choice[1] !== 3 && choice[1] !== 2) {
                     mapped[url].salaryNow = Math.min(mapped[url].salaryNow, (mapped[url].salaryCity - .005) * 5);
                 }
-                mapped[url].form.find("#salary").val(mapped[url].salaryNow);
+                mapped[url].form.find('input[name="employee_salary"]').val(mapped[url].salaryNow);
             }
         }
 
         if (change) {
-            xPost(url, mapped[url].form.serialize(), function () {
+            xPost(urlPost, mapped[url].form.serialize(), function () {
                 xTypeDone(type);
             });
         } else {
@@ -2756,7 +2753,6 @@ function buyEquipment(type, subid, resultEquipNum, choice) {
     var url = "/" + realm + "/window/unit/equipment/" + subid;
     var urlMain = "/" + realm + "/main/unit/view/" + subid + "?old";
     var urlSalary = "/" + realm + "/window/unit/employees/engage/" + subid;
-    var urlManager = "/" + realm + "/main/user/privat/persondata/knowledge?old";
     var urlEquipment = "/" + realm + "/main/company/view/" + companyid + "/unit_list/equipment";
     var urlAnimals = "/" + realm + "/main/company/view/" + companyid + "/unit_list/animals";
 
@@ -3067,7 +3063,6 @@ function equipment(type, subid, choice) {
     var url = "/" + realm + "/window/unit/equipment/" + subid;
     var urlMain = "/" + realm + "/main/unit/view/" + subid + "?old";
     var urlSalary = "/" + realm + "/window/unit/employees/engage/" + subid;
-    var urlManager = "/" + realm + "/main/user/privat/persondata/knowledge?old";
     var urlEquipment = "/" + realm + "/main/company/view/" + companyid + "/unit_list/equipment";
     var urlAnimals = "/" + realm + "/main/company/view/" + companyid + "/unit_list/animals";
 
@@ -3556,7 +3551,6 @@ function equipment(type, subid, choice) {
 
 function technology(type, subid, choice) {
     var url = "/" + realm + "/main/unit/view/" + subid + "/technology";
-    var urlManager = "/" + realm + "/main/user/privat/persondata/knowledge?old";
 
     var getcount = 2;
     xGet(url, "tech", false, function () {
@@ -3716,7 +3710,6 @@ function research(type, subid, choice) {
     var urlProject = "/" + realm + "/window/unit/view/" + subid + "/project_create";
     var urlUnit = "/" + realm + "/window/unit/view/" + subid + "/set_experemental_unit";
     var urlForecast = "/" + realm + "/ajax/unit/forecast";
-    var urlManager = "/" + realm + "/main/user/privat/persondata/knowledge?old";
     var urlSalary = "/" + realm + "/window/unit/employees/engage/" + subid;
     var urlMain = "/" + realm + "/main/unit/view/" + subid + "?old";
 
@@ -3765,7 +3758,7 @@ function research(type, subid, choice) {
 
         if (choice[0] === 1 && mapped[urlResearch].isFree) {
             xGet(urlManager, "manager", false, function () {
-                var managerIndex = mapped[urlManager].pic.indexOf("/img/qualification/research.png");
+                var managerIndex = getManagerIndex("qa-research");
                 var manager = mapped[urlManager].base[managerIndex] + mapped[urlManager].bonus[managerIndex];
                 xPost(urlProject, "industry=" + mapped[urlResearch].industry + "&unit_type=" + mapped[urlResearch].unittype, function (data) {
                     $("[id='x" + "Research" + "current']").html('<a href="/' + realm + '/main/unit/view/' + subid + '">' + subid + '</a>');
@@ -4519,7 +4512,6 @@ function advertisement(type, subid, choice) {
 
     var url = "/" + realm + "/main/unit/view/" + subid + "/virtasement";
     var urlFame = "/" + realm + "/ajax/unit/virtasement/" + subid + "/fame";
-    var urlManager = "/" + realm + "/main/user/privat/persondata/knowledge?old";
 
     var pccost = 0;
     var getcount = 0;
@@ -4557,12 +4549,12 @@ function advertisement(type, subid, choice) {
         } else if (choice[0] === 2) {
             data = "advertData%5Btype%5D%5B%5D=2264&advertData%5BtotalCost%5D=0";
         } else if (choice[0] === 3) {
-            var managerIndex = mapped[urlManager].pic.indexOf("/img/qualification/advert.png");
+            var managerIndex = getManagerIndex("qa-advert");
             var manager = mapped[urlManager].base[managerIndex] + mapped[urlManager].bonus[managerIndex];
             budget = 200010 * Math.pow(manager, 1.4);
             data = "advertData%5Btype%5D%5B%5D=2264&advertData%5BtotalCost%5D=" + budget;
         } else if (choice[0] >= 4 && choice[0] <= 9) {
-            var managerIndex = mapped[urlManager].pic.indexOf("/img/qualification/advert.png");
+            var managerIndex = getManagerIndex("qa-advert");
             var manager = mapped[urlManager].base[managerIndex] + mapped[urlManager].bonus[managerIndex];
             var multiplier = [1, 2, 5, 10, 20, 50];
             budget = Math.round(mapped[url].pop * pccost * multiplier[choice[0] - 4]);
@@ -5254,7 +5246,7 @@ function preferencePages(html, url) {
         var policyArray = [];
 
         //salary
-        if ($html.find("a[href*='/window/unit/employees/engage/']").length) {
+        if ($html.find("button[data-link*='/main/unit/employee/info?']").length) {
             //New Interface
             if ($html.find(".fa-users").length) {
                 policyArray.push("en");
@@ -5275,7 +5267,7 @@ function preferencePages(html, url) {
         }
 
         //Has Equipment
-        if ($html.find(".fa-cogs").length || $html.find("[href*='/window/unit/equipment/']").length) {
+        if ($html.find(".fa-cogs").length || $html.find("button[data-link*='/main/unit/equipment/info?']").length) {
             policyArray.push("qm");
         }
 
@@ -6018,120 +6010,119 @@ function calcBaseRetailPrice2(myQuality, localPrice, localQuality) {
 }
 
 function topManagerStats() {
-    var url = "/" + realm + "/main/user/privat/persondata/knowledge";
-    var here = "here";
+    var url = urlManager;
+    var subid = numberfy(document.URL.match(/(view\/?)\d+/)[0].split("/")[1]);
+    var here = "/api/" + realm + "/main/unit/info?id=" + subid + "&format=json";
 
-    withRateLimit(function(){
-        $.ajax({
-            url: url,
-            type: "GET",
-
-            success: function (html, status, xhr) {
-
-                map(html, url, "manager");
-                map(document, here, "main");
-                console.log(mapped[url]);
-                console.log(mapped[here]);
-
-                var stKey = Object.keys(subType).find(key => subType[key].includes(mapped[here].img));
-                var factor1 = subType[stKey][0];
-                var factor3 = subType[stKey][1];
-
-                var managerIndex = mapped[url].pic.indexOf(mapped[here].managerPic);
-
-                if (managerIndex >= 0) {
-                    var managerBase = mapped[url].base[managerIndex];
-                    var managerTotal = mapped[here].qual;
-                    ov1 = calcOverflowTop1(mapped[here].maxEmployees, factor3, managerTotal);
-                    ov3 = calcOverflowTop3(mapped[here].employees, mapped[here].skillNow, mapped[here].techLevel, factor1, managerTotal);
-
-                    $(".unit_box:has(.fa-users) tr:not(:has([colspan])):eq(4) td:eq(1)").append(" (current)"
-                        + "<div style='color: darkgreen'>" + (Math.floor(calcSkill(mapped[here].employees, factor1, managerBase) * 100) / 100).toFixed(2) + " (target) </div>"
-                        + "<div style='color: indigo'>" + (Math.floor(calcSkill(mapped[here].employees, factor1, managerTotal) * 100) / 100).toFixed(2) + " (maximum) </div>"
-                        + "<div style='color: crimson'>" + (Math.floor(calcSkill(mapped[here].employees, factor1, managerTotal * ov1) * 100) / 100).toFixed(2) + " (overflow) </div>"
-                    );
-
-                    $(".unit_box:has(.fa-users) tr:not(:has([colspan])):eq(1) td:eq(1)").append(" (current)"
-                        + "<div style='color: darkgreen'>" + Math.floor(calcEmployees(mapped[here].skillNow, factor1, managerBase)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " (target) </div>"
-                        + "<div style='color: indigo'>" + Math.floor(calcEmployees(mapped[here].skillNow, factor1, managerTotal)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " (maximum) </div>"
-                        + "<div style='color: crimson'>" + Math.floor(calcEmployees(mapped[here].skillNow, factor1, managerTotal * ov1)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " (overflow) </div>"
-                    );
-
-                    $(".unit_box:has(.fa-user) tr:not(:has([colspan])):eq(2) td:eq(1)").append(" (current)"
-                        + "<div style='color: darkgreen'>" + Math.floor(calcAllEmployees(factor3, managerBase)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " (target) </div>"
-                        + "<div style='color: indigo'>" + Math.floor(calcAllEmployees(factor3, managerTotal)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " (maximum) </div>"
-                        + "<div style='color: crimson'>" + Math.floor(calcAllEmployees(factor3, managerTotal) * ov3).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " (overflow) </div>"
-                    );
-
-                    $(".unit_box:has(.fa-cogs) tr:not(:has([colspan])):eq(2) td:eq(1)").append(" (current)"
-                        + "<div style='color: darkgreen'>" + (Math.floor(calcEquip(calcSkill(mapped[here].employees, factor1, managerBase)) * 100) / 100).toFixed(2) + " (target) </div>"
-                        + "<div style='color: indigo'>" + (Math.floor(calcEquip(calcSkill(mapped[here].employees, factor1, managerTotal)) * 100) / 100).toFixed(2) + " (maximum) </div>"
-                        + "<div style='color: crimson'>" + (Math.floor(calcEquip(calcSkill(mapped[here].employees, factor1, managerTotal * ov1)) * 100) / 100).toFixed(2) + " (overflow) </div>"
-                    );
-
-                    $(".unit_box:has(.fa-industry) tr:not(:has([colspan])):eq(2) td:eq(1)").append(" (current)"
-                        + "<div style='color: darkgreen'>" + Math.floor(calcTechLevel(managerBase)) + " (target) </div>"
-                        + "<div style='color: indigo'>" + Math.floor(calcTechLevel(managerTotal)) + " (maximum) </div>"
-                        + "<div style='color: crimson'>" + Math.floor(calcTechLevel(managerTotal * ov1)) + " (overflow) </div>"
-                    );
-
-                    $(".unit_box:has(.fa-tasks) tr:not(:has([colspan])):eq(7)").after(""
-                        + "<tr style='color: blue'><td>Expected top manager efficiency</td><td>" + calcEfficiency(mapped[here].employees, mapped[here].maxEmployees, managerTotal, factor1, factor3, mapped[here].skillNow, mapped[here].techLevel) + "</td></tr>"
-                    );
-
-
-                } else {
-                    managerIndex = mapped[url].pic.findIndex(item => item.includes(mapped[here].img));
-                    var managerBase = mapped[url].base[managerIndex];
-                    var managerTotal = managerBase + mapped[url].bonus[managerIndex];
-
-                    function placeText($place, text, value, color) {
-                        $place.html($place.html() + "<br><span style='color: " + color + "'><b>" + value + "</b>" + text + "</span>");
-                    }
-
-                    var $qualRow = $("tr:contains('Qualification of employees'), tr:contains('Qualification of scientists'), \n\
-                                  tr:contains('Workers qualification')");
-                    var $levelRow = $("tr:contains('Qualification of player')");
-                    var $empRow = $("tr:contains('Number of employees'), tr:contains('Number of scientists'),\n\
-                                        tr:contains('Number of workers')");
-                    var $totalEmpRow = $("tr:contains('profile qualification')");
-                    var $techRow = $("tr:contains('Technology level'), tr:contains('Current research')");
-                    var $equipRow = $("tr:contains('Equipment quality'), tr:contains('Computers quality'),\n\
-                         tr:contains('Livestock quality'), tr:contains('Quality of agricultural machines')");
-                    var $effiRow = $("tr:contains('Top manager efficiency')");
-
-                    var amount = numberfy($empRow.find("td:eq(1)").text());
-                    var qual = numberfy($qualRow.find("td:eq(1)").text());
-                    var level = numberfy($levelRow.find("td:eq(1)").text());
-                    var totalEmp = numberfy($totalEmpRow.find("td:eq(1)").text());
-                    var tech = numberfy($techRow.find("td:eq(1)").text());
-                    var eqQual = numberfy($equipRow.find("td:eq(1)").text());
-
-                    ov1 = calcOverflowTop1(totalEmp, factor3, managerTotal);
-                    ov3 = calcOverflowTop3(amount, qual, tech, factor1, managerTotal);
-                    console.log(ov1, ov3, mapped[here]);
-
-                    placeText($empRow.find("td:eq(1)"), " (target)", Math.floor(calcEmployees(qual, factor1, managerBase)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " "), "darkgreen");
-                    placeText($empRow.find("td:eq(1)"), " (maximum)", Math.floor(calcEmployees(qual, factor1, managerTotal)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " "), "indigo");
-                    placeText($empRow.find("td:eq(1)"), " (overflow)", Math.floor(calcEmployees(qual, factor1, managerTotal * ov1)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " "), "crimson");
-                    placeText($qualRow.find("td:eq(1)"), " (target)", (Math.floor(calcSkill(amount, factor1, managerBase) * 100) / 100).toFixed(2), "darkgreen");
-                    placeText($qualRow.find("td:eq(1)"), " (maximum)", (Math.floor(calcSkill(amount, factor1, managerTotal) * 100) / 100).toFixed(2), "indigo");
-                    placeText($qualRow.find("td:eq(1)"), " (overflow)", (Math.floor(calcSkill(amount, factor1, managerTotal * ov1) * 100) / 100).toFixed(2), "crimson");
-                    placeText($totalEmpRow.find("td:eq(1)"), " (target)", Math.floor(calcAllEmployees(factor3, managerBase)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " "), "darkgreen");
-                    placeText($totalEmpRow.find("td:eq(1)"), " (maximum)", Math.floor(calcAllEmployees(factor3, managerTotal)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " "), "indigo");
-                    placeText($totalEmpRow.find("td:eq(1)"), " (overflow)", Math.floor(calcAllEmployees(factor3, managerTotal) * ov3).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " "), "crimson");
-                    placeText($equipRow.find("td:eq(1)"), " (target)", (Math.floor(calcEquip(calcSkill(amount, factor1, managerBase)) * 100) / 100).toFixed(2), "darkgreen");
-                    placeText($equipRow.find("td:eq(1)"), " (maximum)", (Math.floor(calcEquip(calcSkill(amount, factor1, managerTotal)) * 100) / 100).toFixed(2), "indigo");
-                    placeText($equipRow.find("td:eq(1)"), " (overflow)", (Math.floor(calcEquip(calcSkill(amount, factor1, managerTotal * ov1)) * 100) / 100).toFixed(2), "crimson");
-                    placeText($techRow.find("td:eq(1)"), " (target)", Math.floor(calcTechLevel(managerBase)), "darkgreen");
-                    placeText($techRow.find("td:eq(1)"), " (maximum)", Math.floor(calcTechLevel(managerTotal)), "indigo");
-                    placeText($techRow.find("td:eq(1)"), " (overflow)", Math.floor(calcTechLevel(managerTotal * ov1)), "crimson");
-                    placeText($effiRow.find("td:eq(1)"), " (Expected top manager efficiency)", calcEfficiency(amount, totalEmp, managerTotal, factor1, factor3, qual, tech), "blue");
-
-                }
-            }
-        });
+    var getcount = 2;
+    xGet(here, "main", true, function () {
+        !--getcount && post();
     });
+    xGet(url, "manager", false, function () {
+        !--getcount && post();
+    });
+
+    function post() {
+        console.log(mapped[url]);
+        console.log(mapped[here]);
+
+        var factor1 = subType[mapped[here].img][0];
+        var factor3 = subType[mapped[here].img][1];
+
+        var managerIndex = getManagerIndex(mapped[here].managerPic);
+        console.log("managerIndex", managerIndex);
+
+        if (managerIndex >= 0) {
+            var managerBase = mapped[url].base[managerIndex];
+            var managerTotal = mapped[here].qual;
+            ov1 = calcOverflowTop1(mapped[here].maxEmployees, factor3, managerTotal);
+            ov3 = calcOverflowTop3(mapped[here].employees, mapped[here].skillNow, mapped[here].techLevel, factor1, managerTotal);
+
+            $('div[data-name="unit-employee-block"] > div.portlet-body > ul').append(""
+                + "<li style='color: darkgreen' class='list-group-item'><span class='pull-right'>" + Math.floor(calcEmployees(mapped[here].skillNow, factor1, managerBase)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " (target) </span></li>"
+                + "<li style='color: indigo' class='list-group-item'><span class='pull-right'>" + Math.floor(calcEmployees(mapped[here].skillNow, factor1, managerTotal)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " (maximum) </span></li>"
+                + "<li style='color: crimson' class='list-group-item'><span class='pull-right'>" + Math.floor(calcEmployees(mapped[here].skillNow, factor1, managerTotal * ov1)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " (overflow) </span></li>"
+            );
+
+            $('div[data-name="unit-employee-block"] > div.portlet-body > ul').append(""
+                + "<li style='color: darkgreen' class='list-group-item'><span class='pull-right'>" + (Math.floor(calcSkill(mapped[here].employees, factor1, managerBase) * 100) / 100).toFixed(2) + " (target) </span></li>"
+                + "<li style='color: indigo' class='list-group-item'><span class='pull-right'>" + (Math.floor(calcSkill(mapped[here].employees, factor1, managerTotal) * 100) / 100).toFixed(2) + " (maximum) </span></li>"
+                + "<li style='color: crimson' class='list-group-item'><span class='pull-right'>" + (Math.floor(calcSkill(mapped[here].employees, factor1, managerTotal * ov1) * 100) / 100).toFixed(2) + " (overflow) </span></li>"
+            );
+
+            $('div.unit-summary > div:nth-child(4) > div:nth-child(1) > div.portlet-body > div > div:nth-child(1) > ul').append(""
+                + "<li style='color: darkgreen' class='list-group-item'><span class='pull-right'>" + Math.floor(calcAllEmployees(factor3, managerBase)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " (target) </span></li>"
+                + "<li style='color: indigo' class='list-group-item'><span class='pull-right'>" + Math.floor(calcAllEmployees(factor3, managerTotal)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " (maximum) </span></li>"
+                + "<li style='color: crimson' class='list-group-item'><span class='pull-right'>" + Math.floor(calcAllEmployees(factor3, managerTotal) * ov3).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " (overflow) </span></li>"
+            );
+
+            $("#unit-info > div.unit-summary > div:nth-child(3) > div:nth-child(2) > div.portlet-body > ul").append(""
+                + "<li style='color: darkgreen' class='list-group-item'><span class='pull-right'>" + (Math.floor(calcEquip(calcSkill(mapped[here].employees, factor1, managerBase)) * 100) / 100).toFixed(2) + " (target) </span></li>"
+                + "<li style='color: indigo' class='list-group-item'><span class='pull-right'>" + (Math.floor(calcEquip(calcSkill(mapped[here].employees, factor1, managerTotal)) * 100) / 100).toFixed(2) + " (maximum) </span></li>"
+                + "<li style='color: crimson' class='list-group-item'><span class='pull-right'>" + (Math.floor(calcEquip(calcSkill(mapped[here].employees, factor1, managerTotal * ov1)) * 100) / 100).toFixed(2) + " (overflow) </span></li>"
+            );
+
+            $('div[data-name="unit-tools-block"] > div.portlet-body > ul').append(""
+                + "<li style='color: darkgreen' class='list-group-item'><span class='pull-right'>" + Math.floor(calcTechLevel(managerBase)) + " (target) </span></li>"
+                + "<li style='color: indigo' class='list-group-item'><span class='pull-right'>" + Math.floor(calcTechLevel(managerTotal)) + " (maximum) </span></li>"
+                + "<li style='color: crimson' class='list-group-item'><span class='pull-right'>" + Math.floor(calcTechLevel(managerTotal * ov1)) + " (overflow) </span></li>"
+            );
+
+            $(".unit_box:has(.fa-tasks) tr:not(:has([colspan])):eq(7)").after(""
+                + "<tr style='color: blue'><td>Expected top manager efficiency</td><td>" + calcEfficiency(mapped[here].employees, mapped[here].maxEmployees, managerTotal, factor1, factor3, mapped[here].skillNow, mapped[here].techLevel) + "</td></tr>"
+            );
+
+
+        } else {
+            managerIndex = getManagerIndex(mapped[here].img);
+            var managerBase = mapped[url].base[managerIndex];
+            var managerTotal = managerBase + mapped[url].bonus[managerIndex];
+
+            function placeText($place, text, value, color) {
+                $place.html($place.html() + "<br><span style='color: " + color + "'><b>" + value + "</b>" + text + "</span>");
+            }
+
+            var $qualRow = $("tr:contains('Qualification of employees'), tr:contains('Qualification of scientists'), \n\
+                          tr:contains('Workers qualification')");
+            var $levelRow = $("tr:contains('Qualification of player')");
+            var $empRow = $("tr:contains('Number of employees'), tr:contains('Number of scientists'),\n\
+                                tr:contains('Number of workers')");
+            var $totalEmpRow = $("tr:contains('profile qualification')");
+            var $techRow = $("tr:contains('Technology level'), tr:contains('Current research')");
+            var $equipRow = $("tr:contains('Equipment quality'), tr:contains('Computers quality'),\n\
+                 tr:contains('Livestock quality'), tr:contains('Quality of agricultural machines')");
+            var $effiRow = $("tr:contains('Top manager efficiency')");
+
+            var amount = numberfy($empRow.find("td:eq(1)").text());
+            var qual = numberfy($qualRow.find("td:eq(1)").text());
+            var level = numberfy($levelRow.find("td:eq(1)").text());
+            var totalEmp = numberfy($totalEmpRow.find("td:eq(1)").text());
+            var tech = numberfy($techRow.find("td:eq(1)").text());
+            var eqQual = numberfy($equipRow.find("td:eq(1)").text());
+
+            ov1 = calcOverflowTop1(totalEmp, factor3, managerTotal);
+            ov3 = calcOverflowTop3(amount, qual, tech, factor1, managerTotal);
+            console.log(ov1, ov3, mapped[here]);
+
+            placeText($empRow.find("td:eq(1)"), " (target)", Math.floor(calcEmployees(qual, factor1, managerBase)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " "), "darkgreen");
+            placeText($empRow.find("td:eq(1)"), " (maximum)", Math.floor(calcEmployees(qual, factor1, managerTotal)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " "), "indigo");
+            placeText($empRow.find("td:eq(1)"), " (overflow)", Math.floor(calcEmployees(qual, factor1, managerTotal * ov1)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " "), "crimson");
+            placeText($qualRow.find("td:eq(1)"), " (target)", (Math.floor(calcSkill(amount, factor1, managerBase) * 100) / 100).toFixed(2), "darkgreen");
+            placeText($qualRow.find("td:eq(1)"), " (maximum)", (Math.floor(calcSkill(amount, factor1, managerTotal) * 100) / 100).toFixed(2), "indigo");
+            placeText($qualRow.find("td:eq(1)"), " (overflow)", (Math.floor(calcSkill(amount, factor1, managerTotal * ov1) * 100) / 100).toFixed(2), "crimson");
+            placeText($totalEmpRow.find("td:eq(1)"), " (target)", Math.floor(calcAllEmployees(factor3, managerBase)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " "), "darkgreen");
+            placeText($totalEmpRow.find("td:eq(1)"), " (maximum)", Math.floor(calcAllEmployees(factor3, managerTotal)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " "), "indigo");
+            placeText($totalEmpRow.find("td:eq(1)"), " (overflow)", Math.floor(calcAllEmployees(factor3, managerTotal) * ov3).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " "), "crimson");
+            placeText($equipRow.find("td:eq(1)"), " (target)", (Math.floor(calcEquip(calcSkill(amount, factor1, managerBase)) * 100) / 100).toFixed(2), "darkgreen");
+            placeText($equipRow.find("td:eq(1)"), " (maximum)", (Math.floor(calcEquip(calcSkill(amount, factor1, managerTotal)) * 100) / 100).toFixed(2), "indigo");
+            placeText($equipRow.find("td:eq(1)"), " (overflow)", (Math.floor(calcEquip(calcSkill(amount, factor1, managerTotal * ov1)) * 100) / 100).toFixed(2), "crimson");
+            placeText($techRow.find("td:eq(1)"), " (target)", Math.floor(calcTechLevel(managerBase)), "darkgreen");
+            placeText($techRow.find("td:eq(1)"), " (maximum)", Math.floor(calcTechLevel(managerTotal)), "indigo");
+            placeText($techRow.find("td:eq(1)"), " (overflow)", Math.floor(calcTechLevel(managerTotal * ov1)), "crimson");
+            placeText($effiRow.find("td:eq(1)"), " (Expected top manager efficiency)", calcEfficiency(amount, totalEmp, managerTotal, factor1, factor3, qual, tech), "blue");
+
+        }
+    }
 }
 
 function buildingShortener() {
@@ -6236,7 +6227,9 @@ function XioScript() {
     }
 
     //Preferences
-    preference(preferencePages($(document), document.URL).concat(xPrefPages($(document), document.URL)));
+    var pPages = preferencePages($(document), document.URL).concat(xPrefPages($(document), document.URL));
+    console.log(pPages);
+    preference(pPages);
 }
 
 document.onreadystatechange = function () {
