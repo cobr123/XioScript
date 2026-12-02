@@ -2,14 +2,14 @@
 // @name           XioScript
 // @namespace      https://github.com/XiozZe/XioScript
 // @description    XioScript with XioMaintenance
-// @version        12.0.152
+// @version        12.0.153
 // @author		   XiozZe
 // @require        https://ajax.googleapis.com/ajax/libs/jquery/1.11.0/jquery.min.js
 // @include        http*://*virtonomic*.*/*/*
 // @exclude        http*://virtonomics.wikia.com*
 // ==/UserScript==
 
-var version = "12.0.152";
+var version = "12.0.153";
 
 this.$ = this.jQuery = jQuery.noConflict(true);
 
@@ -83,14 +83,14 @@ var $tron;
 var xsup = [];
 var xsupcheck = {};
 var blackmail = [];
-var companyid = numberfy($(".dashboard a").attr("href").match(/\d+/)[0]);
+var companyid = numberfy($(".dainfo a").attr("href").match(/\d+/)[0]);
 var equipfilter = [];
 
 function getUnitImage(html) {
     try {
-        return html.match(/bgunit-(\w+)_/)[1];
+        return html.find('a[href$="/knowledge"] .ico').attr('class').trim().split(/\s+/).find(item => item.startsWith('qa-'));
     } catch (e) {
-        return $(html).find("html").html().match(/bgunit-(\w+)_/)[1];
+        return $(html).find('a[href$="/knowledge"] .ico').attr('class').trim().split(/\s+/).find(item => item.startsWith('qa-'));
     }
 }
 
@@ -596,14 +596,14 @@ function map(html, url, page) {
         }
     } else if (page === "manager") {
         mapped[url] = {
-            base: $html.find(".qual_item .mainValue").map(function (i, e) {
+            base: $html.find(".values .val").map(function (i, e) {
                 return numberfy($(e).text());
             }).get(),
-            bonus: $html.find(".qual_item .bonusValue").map(function (i, e) {
-                return numberfy($(e).text());
+            bonus: $html.find(".bonus").map(function (i, e) {
+                return numberfy($(e).text().replace(/\D+/ig,''));
             }).get(),
-            pic: $html.find(".qual_item img").map(function (i, e) {
-                return $(e).attr("src");
+            pic: $html.find(".values .ico").map(function (i, e) {
+                return $(e).attr("class").trim().split(/\s+/).find(item => item.startsWith('qa-'));
             }).get()
         }
     } else if (page === "tech") {
@@ -1150,26 +1150,28 @@ function xsupGo(subid, type) {
 }
 
 var subType = {
-    mine: [8, 8, "/img/qualification/mining.png"],
-    power: [6, 6, "/img/qualification/power.png"],
-    workshop: [4, 4, "/img/qualification/manufacture.png"],
-    sawmill: [4, 4, "/img/qualification/manufacture.png"],
-    farm: [1.6, 1.6, "/img/qualification/farming.png"],
-    orchard: [1.2, 1.2, "/img/qualification/farming.png"],
-    medicine: [1, 1, "/img/qualification/medicine.png"],
-    fishingbase: [1, 1, "/img/qualification/fishing.png"],
-    animalfarm: [0.6, 0.6, "/img/qualification/animal.png"],
-    lab: [0.4, 0.4, "/img/qualification/research.png"],
-    mill: [0.4, 4, "/img/qualification/manufacture.png"],
-    restaurant: [0.4, 0.4, "/img/qualification/restaurant.png"],
-    shop: [0.4, 0.4, "/img/qualification/trade.png"],
-    repair: [0.2, 0.2, "/img/qualification/car.png"],
-    fuel: [0.2, 0.2, "/img/qualification/car.png"],
-    service: [0.12, 0.12, "/img/qualification/service.png"],
-    service_light: [0.12, 0.12, "/img/qualification/service.png"],
-    office: [0.08, 0.08, "/img/qualification/management.png"],
-    it: [0.08, 0.08, "/img/qualification/it.png"],
-    educational: [0.12, 0.12, "/img/qualification/educational.png"]
+    office: [0.08, 0.08, "qa-management"],
+    construction: [0.08, 0.08, "qa-construction"],
+    advert: [0.08, 0.08, "qa-advert"],
+    it: [0.08, 0.08, "qa-it"],
+    fuel: [0.2, 0.2, "qa-car"],
+    repair: [0.2, 0.2, "qa-car"],
+    medicine: [1, 1, "qa-medicine"],
+    educational: [0.12, 0.12, "qa-educational"],
+    restaurant: [0.4, 0.4, "qa-restaurant"],
+    service: [0.12, 0.12, "qa-service"],
+    service_light: [0.12, 0.12, "qa-service"],
+    shop: [0.4, 0.4, "qa-trade"],
+    mine: [8, 8, "qa-mining"],
+    sawmill: [4, 4, "qa-manufacture"],
+    workshop: [4, 4, "qa-manufacture"],
+    mill: [0.4, 4, "qa-manufacture"],
+    power: [6, 6, "qa-power"],
+    animalfarm: [0.6, 0.6, "qa-animal"],
+    fishingbase: [1, 1, "qa-fishing"],
+    farm: [1.6, 1.6, "qa-farming"],
+    orchard: [1.2, 1.2, "qa-farming"],
+    lab: [0.4, 0.4, "qa-research"]
 };
 
 if (realm.toLowerCase() == 'anna') {
@@ -6016,7 +6018,7 @@ function calcBaseRetailPrice2(myQuality, localPrice, localQuality) {
 }
 
 function topManagerStats() {
-    var url = "/" + realm + "/main/user/privat/persondata/knowledge?old";
+    var url = "/" + realm + "/main/user/privat/persondata/knowledge";
     var here = "here";
 
     withRateLimit(function(){
@@ -6028,9 +6030,12 @@ function topManagerStats() {
 
                 map(html, url, "manager");
                 map(document, here, "main");
+                console.log(mapped[url]);
+                console.log(mapped[here]);
 
-                var factor1 = subType[mapped[here].img][0];
-                var factor3 = subType[mapped[here].img][1];
+                var stKey = Object.keys(subType).find(key => subType[key].includes(mapped[here].img));
+                var factor1 = subType[stKey][0];
+                var factor3 = subType[stKey][1];
 
                 var managerIndex = mapped[url].pic.indexOf(mapped[here].managerPic);
 
@@ -6076,7 +6081,7 @@ function topManagerStats() {
 
 
                 } else {
-                    managerIndex = mapped[url].pic.indexOf(subType[mapped[here].img][2]);
+                    managerIndex = mapped[url].pic.findIndex(item => item.includes(mapped[here].img));
                     var managerBase = mapped[url].base[managerIndex];
                     var managerTotal = managerBase + mapped[url].bonus[managerIndex];
 
@@ -6178,8 +6183,8 @@ function XioScript() {
     }
 
     //Not user company
-    if ($(".tabu > .sel > a").length === 0 || $(".dashboard a").length === 0) {
-        if ($(".tabu > .sel > a").attr("href").replace('/unit_list?new', '/dashboard').replace('/unit_list?old', '/dashboard').replace('/unit_list', '/dashboard') !== $(".dashboard a").attr("href") && ($(".tabu > li:nth(0) > a").attr("href") + '/dashboard') !== $(".dashboard a").attr("href")) {
+    if ($(".tabu > li > a").length === 0 || $(".dainfo a").length === 0) {
+        if ($(".tabu > li > a").attr("href").replace('/unit_list?new', '/dashboard').replace('/unit_list?old', '/dashboard').replace('/unit_list', '/dashboard') !== $(".dainfo a").attr("href") && ($(".tabu > li:nth(0) > a").attr("href") + '/dashboard') !== $(".dainfo a").attr("href")) {
             console.log('Not user company');
             return false;
         }
