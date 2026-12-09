@@ -2,14 +2,14 @@
 // @name           XioScript
 // @namespace      https://github.com/XiozZe/XioScript
 // @description    XioScript with XioMaintenance
-// @version        12.0.153
+// @version        12.0.154
 // @author		   XiozZe
 // @require        https://ajax.googleapis.com/ajax/libs/jquery/1.11.0/jquery.min.js
 // @include        http*://*virtonomic*.*/*/*
 // @exclude        http*://virtonomics.wikia.com*
 // ==/UserScript==
 
-var version = "12.0.153";
+var version = "12.0.154";
 
 this.$ = this.jQuery = jQuery.noConflict(true);
 
@@ -529,8 +529,9 @@ function map(html, url, page) {
             equipMax: numberfy($json.equipment_max),
             equipQual: numberfy($json.equipment_quality),
             equipReq: numberfy($json.equipment_quality_required),
-            equipWearBlack: numberfy($json.equipment_wear),
-            equipWearRed: numberfy($json.equipment_wear) > 1,
+            equipWearPerc: numberfy($json.equipment_wear),
+            equipWearBlack: numberfy($json.equipment_wear) * numberfy($json.equipment_count) / 100.0,
+            equipWearRed: 0,
             managerPic: "qa-" + $json.knowledge_area_kind,
             qual: numberfy($json.competence_value),
             techLevel: numberfy($json.technology_level),
@@ -567,25 +568,19 @@ function map(html, url, page) {
         }
     } else if (page === "equipment") {
         mapped[url] = {
-            qualNow: numberfy($html.find("#top_right_quality").text()),
-            qualReq: numberfy($html.find(".recommended_quality span:not([id])").text()),
-            equipNum: numberfy($html.find("#quantity_corner").text()),
-            equipMax: numberfy($html.find(".contract:eq(1)").text().split("(")[1].match(/(\d| )+/)[0]),
-            equipPerc: numberfy($html.find("#wear").text()),
-            price: $html.find(".digits:contains($):odd:odd").map(function (i, e) {
-                return numberfy($(e).text());
+            price: $html.find("button.btn_form_tgl").map(function (i, e) {
+                return numberfy($(e).attr("data-price"));
             }).get(),
-            qualOffer: $html.find(".digits:not(:contains($)):odd").map(function (i, e) {
-                return numberfy($(e).text());
+            qualOffer: $html.find("button.btn_form_tgl").map(function (i, e) {
+                return numberfy($(e).attr("data-quality"));
             }).get(),
-            available: $html.find(".digits:not(:contains($)):even").map(function (i, e) {
-                return numberfy($(e).text());
+            available: $html.find("button.btn_form_tgl").map(function (i, e) {
+                return numberfy($(e).attr("data-available"));
             }).get(),
-            offer: $html.find(".choose span").map(function (i, e) {
-                return numberfy($(e).attr("id"));
+            offer: $html.find("button.btn_form_tgl").map(function (i, e) {
+                return numberfy($(e).attr("data-id"));
             }).get(),
-            img: $html.find(".rightImg").attr("src"),
-            filtername: $html.find("[name=doFilterForm]").attr("action").match(/db.*?\//)[0].slice(2, -1)
+            token: $html.find('input[name="token"]').attr('value')
         }
     } else if (page === "manager") {
         mapped[url] = {
@@ -834,60 +829,6 @@ function map(html, url, page) {
             }).get(),
             delta: $html.find(".grid .nowrap:nth-child(8)").map(function (i, e) {
                 return numberfy($(e).text().split("(")[1]);
-            }).get()
-        }
-    } else if (page === "machines") {
-        mapped[url] = {
-            id: $html.find(":checkbox[name]").map(function (i, e) {
-                return numberfy($(e).val());
-            }).get(),
-            subid: $html.find(":checkbox[name]").map(function (i, e) {
-                return numberfy($(e).attr("id").split("_")[1]);
-            }).get(),
-            type: $html.find(".list td[class]:nth-child(3)").map(function (i, e) {
-                return $(e).attr("class").split("-")[2];
-            }).get(),
-            num: $html.find(".list td[class]:nth-child(4)").map(function (i, e) {
-                return numberfy($(e).text());
-            }).get(),
-            perc: $html.find("td:nth-child(8)").map(function (i, e) {
-                return numberfy($(e).text());
-            }).get(),
-            black: $html.find("td:nth-child(8)").map(function (i, e) {
-                return numberfy($(e).text().split("(")[1]);
-            }).get(),
-            red: $html.find("td:nth-child(8)").map(function (i, e) {
-                return numberfy($(e).text().split("+")[1]);
-            }).get(),
-            quality: $html.find("td:nth-child(6).nowrap").map(function (i, e) {
-                return numberfy($(e).text());
-            }).get(),
-            required: $html.find("td:nth-child(7)").map(function (i, e) {
-                return numberfy($(e).text());
-            }).get()
-        }
-    } else if (page === "animals") {
-        mapped[url] = {
-            id: $html.find(":checkbox[name]").map(function (i, e) {
-                return numberfy($(e).val());
-            }).get(),
-            subid: $html.find(":checkbox[name]").map(function (i, e) {
-                return numberfy($(e).attr("id").split("_")[1]);
-            }).get(),
-            type: $html.find(".list td[class]:nth-child(3)").map(function (i, e) {
-                return $(e).attr("class").split("-")[2];
-            }).get(),
-            num: $html.find(".list td[class]:nth-child(4)").map(function (i, e) {
-                return numberfy($(e).text());
-            }).get(),
-            perc: $html.find("td:nth-child(7)").map(function (i, e) {
-                return numberfy($(e).text());
-            }).get(),
-            black: $html.find("td:nth-child(7)").map(function (i, e) {
-                return numberfy($(e).text().split("(")[1]);
-            }).get(),
-            red: $html.find("td:nth-child(7)").map(function (i, e) {
-                return numberfy($(e).text().split("+")[1]);
             }).get()
         }
     }
@@ -2438,9 +2379,8 @@ function storeSupply(type, subid, choice) {
 }
 
 function salary(type, subid, choice) {
-    var url = "/api/" + realm + "/main/unit/employee/info?id=" + subid + "&tpl=unit%2Fsummary%2Fmodal%2Femployee&employee_required=0&app=adapter_vrt&format=html";
-    var urlPost = "/api/" + realm + "/main/unit/employee/update?app=adapter_vrt&format=json";
-    var urlMain = "/api/" + realm + "/main/unit/info?id=" + subid + "&format=json";
+    var url = getUrlSalaryWithForm(realm, subid);
+    var urlMain = getUrlMain(realm, subid);
     var getcount = 0;
 
     if (choice[0] === 1) {
@@ -2597,7 +2537,7 @@ function salary(type, subid, choice) {
         }
 
         if (change) {
-            xPost(urlPost, mapped[url].form.serialize(), function () {
+            xPost(mapped[url].form.attr('action'), mapped[url].form.serialize(), function () {
                 xTypeDone(type);
             });
         } else {
@@ -2754,11 +2694,8 @@ function training(type, subid, choice) {
 
 function buyEquipment(type, subid, resultEquipNum, choice) {
 
-    var url = "/" + realm + "/window/unit/equipment/" + subid;
-    var urlMain = "/" + realm + "/main/unit/view/" + subid + "?old";
-    var urlSalary = "/" + realm + "/window/unit/employees/engage/" + subid;
-    var urlEquipment = "/" + realm + "/main/company/view/" + companyid + "/unit_list/equipment";
-    var urlAnimals = "/" + realm + "/main/company/view/" + companyid + "/unit_list/animals";
+    var url = getUrlEquipmentOffersWithForm(realm, subid, "all", 0);
+    var urlMain = getUrlMain(realm, subid);
 
     var getcount = 0;
     var equip = {};
@@ -2768,80 +2705,33 @@ function buyEquipment(type, subid, resultEquipNum, choice) {
         xTypeDone(type);
     }
 
-    getcount += 4;
-    xGet("/" + realm + "/main/common/util/setpaging/dbunit/unitListWithEquipment/20000", "none", false, function () {
-        !--getcount && phase();
+    getcount += 2;
+    xGet(url, "equipment", true, function () {
+        !--getcount && phase2();
     });
-    xGet("/" + realm + "/main/common/util/setfiltering/dbunit/unitListWithEquipment/class=0/type=0", "none", false, function () {
-        !--getcount && phase();
+    xGet(urlMain, "main", true, function () {
+        !--getcount && phase2();
     });
-    xGet("/" + realm + "/main/common/util/setpaging/dbunit/unitListWithAnimals/20000", "none", false, function () {
-        !--getcount && phase();
-    });
-    xGet("/" + realm + "/main/common/util/setfiltering/dbunit/unitListWithAnimals/class=0/type=0", "none", false, function () {
-        !--getcount && phase();
-    });
-
-    function phase() {
-        getcount += 2;
-        xGet(urlEquipment, "machines", false, function () {
-            !--getcount && phase2();
-        });
-        xGet(urlAnimals, "animals", false, function () {
-            !--getcount && phase2();
-        });
-    }
 
     function phase2() {
-        for (var i = 0; i < mapped[urlEquipment].subid.length; i++) {
-            if (mapped[urlEquipment].subid[i] === subid) {
-                for (var key in mapped[urlEquipment]) {
-                    equip[key] = mapped[urlEquipment][key][i];
-                }
-                break;
-            }
+        if (mapped[urlMain].managerPic === "qa-" + "animal") {
+            equip.perc = 100 - mapped[urlMain].equipWearPerc;
+        } else {
+            equip.perc = mapped[urlMain].equipWearPerc;
         }
-        for (var i = 0; i < mapped[urlAnimals].subid.length; i++) {
-            if (mapped[urlAnimals].subid[i] === subid) {
-                for (var key in mapped[urlAnimals]) {
-                    equip[key] = mapped[urlAnimals][key][i];
-                }
-                equip.perc = 100 - mapped[urlAnimals].perc[i];
-                break;
-            }
-        }
+        equip.black = mapped[urlMain].equipWearBlack;
+        equip.red = mapped[urlMain].equipWearRed;
+        equip.required = mapped[urlMain].equipReq;
+        equip.quality = mapped[urlMain].equipQual;
+        equip.num = mapped[urlMain].equipNum;
+        equip.id = subid;
+
+        console.log('equip', equip);
+        console.log(mapped[url]);
 
         //"No change equip num", "Change equip num up", "Change equip num down", "Change equip num both"
         if ((choice === 1 && resultEquipNum > equip.num) || (choice === 2 && resultEquipNum < equip.num) || (choice === 3 && resultEquipNum !== equip.num)) {
-            getcount++;
-            xsup.push([subid, equip.id,
-                (function () {
-                    xGet(url, "equipment", true, function () {
-                        if (equipfilter.indexOf(mapped[url].filtername) === -1) {
-                            equipfilter.push(mapped[url].filtername);
-                            getcount += 3;
-                            xGet("/" + realm + "/window/common/util/setpaging/db" + mapped[url].filtername + "/equipmentSupplierListByUnit/40000", "none", false, function () {
-                                !(--getcount - 1) && xsupGo(subid, equip.id);
-                            });
-                            var data = "total_price%5Bfrom%5D=&total_price%5Bto%5D=&quality%5Bfrom%5D=&quality%5Bto%5D=&quantity%5Bisset%5D=1&quantity%5Bfrom%5D=1&total_price%5Bfrom%5D=0&total_price%5Bto%5D=0&total_price_isset=0&quality%5Bfrom%5D=0&quality%5Bto%5D=0&quality_isset=0&quantity_isset=1";
-                            xPost("/" + realm + "/window/common/util/setfiltering/db" + mapped[url].filtername + "/equipmentSupplierListByUnit", data, function () {
-                                !(--getcount - 1) && xsupGo(subid, equip.id);
-                            });
-                            xGet("/" + realm + "/window/common/util/setfiltering/db" + mapped[url].filtername + "/equipmentSupplierListByUnit/supplierType=all", "none", false, function () {
-                                !(--getcount - 1) && xsupGo(subid, equip.id);
-                            });
-                            xsup.push([subid, equip.id, (function () {
-                                xGet(url, "equipment", true, function () {
-                                    !--getcount && post();
-                                });
-                            })]);
-                        } else {
-                            !--getcount && post();
-                        }
-                    });
-                })
-            ]);
-            xsupGo();
+            post();
         } else {
             xTypeDone(type);
         }
@@ -3029,12 +2919,12 @@ function buyEquipment(type, subid, resultEquipNum, choice) {
         for (var i = 0; i < change.length; i++) {
             xlabequip.push(
                 (function (i) {
-                    xContract("/" + realm + "/ajax/unit/supply/equipment", {
-                            'operation': change[i].op,
-                            'offer': change[i].offer,
-                            'unit': subid,
-                            'supplier': change[i].offer,
-                            'amount': change[i].amount
+                    xContract("/api/" + realm + "/main/unit/equipment/update?format=json&app=adapter_vrt", {
+                            'token': mapped[url].token,
+                            'operation_name': change[i].op,
+                            'offer_id': change[i].offer,
+                            'id': subid,
+                            'equipment_count': change[i].amount
                         },
                         function (data) {
                             if (xlabequip.length) {
@@ -3079,102 +2969,51 @@ function getUrlEquipmentOffersWithForm(realm, subid, sourceType, maxPriceTotal) 
 }
 
 function equipment(type, subid, choice) {
-
-    var url = "/" + realm + "/window/unit/equipment/" + subid;
-    var urlMain = "/" + realm + "/main/unit/view/" + subid + "?old";
-    var urlSalary = "/" + realm + "/window/unit/employees/engage/" + subid;
-    var urlEquipment = "/" + realm + "/main/company/view/" + companyid + "/unit_list/equipment";
-    var urlAnimals = "/" + realm + "/main/company/view/" + companyid + "/unit_list/animals";
+    var sourceType = ["all", "self", "corp"][choice[2]];
+    // ["max 500k", "max 1m", "max 10m", "max 50m", "max 100m", "max 500m", "max 1b", "max 10b", "max 100b", "Any price"]
+    var maxPriceTotal = [500 * 1000, 1000 * 1000, 10 * 1000 * 1000, 50 * 1000 * 1000, 100 * 1000 * 1000, 500 * 1000 * 1000, 1000 * 1000 * 1000, 10 * 1000 * 1000 * 1000, 100 * 1000 * 1000 * 1000, 0][choice[3]];
+    console.log('sourceType = ' + sourceType);
+    console.log('maxPriceTotal = ' + maxPriceTotal);
+    var url = getUrlEquipmentOffersWithForm(realm, subid, sourceType, maxPriceTotal);
+    var urlSalary = getUrlSalaryWithForm(realm, subid);
+    var urlMain = getUrlMain(realm, subid);
 
     var getcount = 0;
     var equip = {};
 
-    getcount += 4;
-    xGet("/" + realm + "/main/common/util/setpaging/dbunit/unitListWithEquipment/20000", "none", false, function () {
-        !--getcount && phase();
+    getcount += 2;
+    xGet(url, "equipment", true, function () {
+        !--getcount && phase2();
     });
-    xGet("/" + realm + "/main/common/util/setfiltering/dbunit/unitListWithEquipment/class=0/type=0", "none", false, function () {
-        !--getcount && phase();
+    xGet(urlMain, "main", true, function () {
+        !--getcount && phase2();
     });
-    xGet("/" + realm + "/main/common/util/setpaging/dbunit/unitListWithAnimals/20000", "none", false, function () {
-        !--getcount && phase();
-    });
-    xGet("/" + realm + "/main/common/util/setfiltering/dbunit/unitListWithAnimals/class=0/type=0", "none", false, function () {
-        !--getcount && phase();
-    });
-
-    function phase() {
-        $("[id='x" + "Equipment" + "current']").html('<a href="/' + realm + '/main/unit/view/' + subid + '">' + subid + '</a>');
-        getcount += 2;
-        xGet(urlEquipment, "machines", false, function () {
-            !--getcount && phase2();
-        });
-        xGet(urlAnimals, "animals", false, function () {
-            !--getcount && phase2();
-        });
-    }
 
     function phase2() {
         setCurrent("Equipment", realm, subid);
 
-        for (var i = 0; i < mapped[urlEquipment].subid.length; i++) {
-            if (mapped[urlEquipment].subid[i] === subid) {
-                for (var key in mapped[urlEquipment]) {
-                    equip[key] = mapped[urlEquipment][key][i];
-                }
-                break;
-            }
+        if (mapped[urlMain].managerPic === "qa-" + "animal") {
+            equip.perc = 100 - mapped[urlMain].equipWearPerc;
+        } else {
+            equip.perc = mapped[urlMain].equipWearPerc;
         }
-        for (var i = 0; i < mapped[urlAnimals].subid.length; i++) {
-            if (mapped[urlAnimals].subid[i] === subid) {
-                for (var key in mapped[urlAnimals]) {
-                    equip[key] = mapped[urlAnimals][key][i];
-                }
-                equip.perc = 100 - mapped[urlAnimals].perc[i];
-                break;
-            }
-        }
+        equip.black = mapped[urlMain].equipWearBlack;
+        equip.red = mapped[urlMain].equipWearRed;
+        equip.required = mapped[urlMain].equipReq;
+        equip.quality = mapped[urlMain].equipQual;
+        equip.num = mapped[urlMain].equipNum;
+        equip.id = subid;
 
-        // console.log('phase2 equip.black = ' + equip.black);
+        console.log('equip', equip);
+        console.log(mapped[url]);
+
         if (
             equip.black > 0
             || choice[1] === 1 && equip.red > 0
             || choice[1] === 2 && equip.perc >= 1
             || choice[0] === 1 && equip.required > equip.quality
         ) {
-            var sourceType = ["all", "self", "corp"][choice[2]];
-            // ["max 500k", "max 1m", "max 10m", "max 50m", "max 100m", "max 500m", "max 1b", "max 10b", "max 100b", "Any price"]
-            var maxPriceTotal = [500 * 1000, 1000 * 1000, 10 * 1000 * 1000, 50 * 1000 * 1000, 100 * 1000 * 1000, 500 * 1000 * 1000, 1000 * 1000 * 1000, 10 * 1000 * 1000 * 1000, 100 * 1000 * 1000 * 1000, 0][choice[3]];
-            var total_price_isset = (maxPriceTotal > 0) ? 1 : 0;
-            console.log('sourceType = ' + sourceType);
-            console.log('maxPriceTotal = ' + maxPriceTotal);
-            console.log('total_price_isset = ' + total_price_isset);
             getcount++;
-            xsup.push([subid, equip.id,
-                (function () {
-                    xGet(url, "equipment", true, function () {
-                        if (equipfilter.indexOf(mapped[url].filtername) === -1) {
-                            equipfilter.push(mapped[url].filtername);
-                            xGet("/" + realm + "/window/common/util/setpaging/db" + mapped[url].filtername + "/equipmentSupplierListByUnit/40000", "none", false, function () {
-                                xGet("/" + realm + "/window/common/util/setfiltering/db" + mapped[url].filtername + "/equipmentSupplierListByUnit/supplierType=" + sourceType, "none", false, function () {
-                                    var data = "total_price%5Bfrom%5D=0&total_price%5Bto%5D=" + maxPriceTotal + "&quantity%5Bisset%5D=1&quantity%5Bfrom%5D=1&total_price_isset=" + total_price_isset + "&quality%5Bfrom%5D=0&quality%5Bto%5D=0&quality_isset=0";
-                                    xPost("/" + realm + "/window/common/util/setfiltering/db" + mapped[url].filtername + "/equipmentSupplierListByUnit", data, function () {
-                                        xsupGo(subid, equip.id);
-                                    });
-                                });
-                            });
-                            xsup.push([subid, equip.id, (function () {
-                                xGet(url, "equipment", true, function () {
-                                    !--getcount && post();
-                                });
-                            })]);
-                        } else {
-                            !--getcount && post();
-                        }
-                    });
-                })
-            ]);
-            xsupGo();
 
             if (choice[0] === 2) {
                 getcount += 2;
@@ -3185,6 +3024,7 @@ function equipment(type, subid, choice) {
                     !--getcount && post();
                 });
             }
+            !--getcount && post();
         } else {
             xTypeDone(type);
         }
@@ -3195,13 +3035,6 @@ function equipment(type, subid, choice) {
         setCurrent("Equipment", realm, subid);
 
         var equipWear = 0;
-        // console.log('choice[1] = ' + choice[1]);
-        // console.log('equip.black = ' + equip.black);
-        // console.log('equip.red = ' + equip.red);
-        // console.log('equip.perc = ' + equip.perc);
-        // console.log('equip.required = ' + equip.required);
-        // console.log('equip.quality = ' + equip.quality);
-        // console.log('equip.type = ' + equip.type);
 
         if (choice[1] === 0) {
             equipWear = equip.black;
@@ -3386,9 +3219,9 @@ function equipment(type, subid, choice) {
             }
 
         } else if (choice[0] === 2 && equipWear !== 0) {
-
-            var managerIndex = mapped[urlManager].pic.indexOf(subType[equip.type][2]);
-            var equipMax = calcEquip(calcSkill(mapped[urlSalary].employees, subType[equip.type][0], mapped[urlManager].base[managerIndex] + mapped[urlManager].bonus[managerIndex]));
+            var managerIndex = getManagerIndex(mapped[urlMain].managerPic);
+            var factor1 = subType[mapped[urlMain].img][0];
+            var equipMax = calcEquip(calcSkill(mapped[urlSalary].employees, factor1, mapped[urlManager].base[managerIndex] + mapped[urlManager].bonus[managerIndex]));
 
             var offer = {
                 low: [],
@@ -3537,12 +3370,12 @@ function equipment(type, subid, choice) {
         for (var i = 0; i < change.length; i++) {
             xequip.push(
                 (function (i) {
-                    xContract("/" + realm + "/ajax/unit/supply/equipment", {
-                            'operation': change[i].op,
-                            'offer': change[i].offer,
-                            'unit': subid,
-                            'supplier': change[i].offer,
-                            'amount': change[i].amount
+                    xContract("/api/" + realm + "/main/unit/equipment/update?format=json&app=adapter_vrt", {
+                            'token': mapped[url].token,
+                            'operation_name': change[i].op,
+                            'offer_id': change[i].offer,
+                            'id': subid,
+                            'equipment_count': change[i].amount
                         },
                         function (data) {
                             if (xequip.length) {
