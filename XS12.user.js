@@ -1181,6 +1181,10 @@ function getManagerIndex(unitManagerPic) {
     return mapped[urlManager].pic.findIndex(item => item.includes(unitManagerPic));
 }
 
+function setCurrent(name, realm, subid) {
+    $("[id='x" + name + "current']").html('<a href="' + getUrlUnitMainPage(realm, subid) + '">' + subid + '</a>');
+}
+
 function salePrice(type, subid, choice) {
     var url = "/" + realm + "/main/unit/view/" + subid + "/sale";
     var urlContract = "/" + realm + "/main/unit/view/" + subid + "/sale/product";
@@ -1215,7 +1219,7 @@ function salePrice(type, subid, choice) {
     });
 
     function phase() {
-        $("[id='x" + "Price" + "current']").html('<a href="/' + realm + '/main/unit/view/' + subid + '">' + subid + '</a>');
+        setCurrent("Price", realm, subid);
         //["-", "Zero", "$0.01", "Prime Cost", "CTIE", "Profit Tax", "1x IP", "30x IP", "PQR", "Profit Tax +1%", "Profit Tax +5%", "Profit Tax +10%"]
         if (choice[0] === 4) {
             getcount++;
@@ -1265,7 +1269,7 @@ function salePrice(type, subid, choice) {
     }
 
     function post() {
-        $("[id='x" + "Price" + "current']").html('<a href="/' + realm + '/main/unit/view/' + subid + '">' + subid + '</a>');
+        setCurrent("Price", realm, subid);
         var change = false;
 
         for (var i = 0; i < mapped[url].price.length; i++) {
@@ -1443,7 +1447,7 @@ function energyWithSupplyPrice(type, subid, choice) {
     });
 
     function post() {
-        $("[id='x" + "Price" + "current']").html('<a href="/' + realm + '/main/unit/view/' + subid + '">' + subid + '</a>');
+        setCurrent("Price", realm, subid);
 
         //["-", "Min", "Max"]]
         var change = false;
@@ -1508,7 +1512,7 @@ function solarEnergyPrice(type, subid, choice) {
     });
 
     function post() {
-        $("[id='x" + "Price" + "current']").html('<a href="/' + realm + '/main/unit/view/' + subid + '">' + subid + '</a>');
+        setCurrent("Price", realm, subid);
 
         //["-", "Min", "Max"]]
         var change = false;
@@ -1556,7 +1560,7 @@ function incineratorPrice(type, subid, choice) {
     });
 
     function post() {
-        $("[id='x" + "Price" + "current']").html('<a href="/' + realm + '/main/unit/view/' + subid + '">' + subid + '</a>');
+        setCurrent("Price", realm, subid);
 
         var change = false;
         var data = "setprice=1";
@@ -1598,7 +1602,7 @@ function serviceWithoutStockPrice(type, subid, choice) {
     });
 
     function phase() {
-        $("[id='x" + "Price" + "current']").html('<a href="/' + realm + '/main/unit/view/' + subid + '">' + subid + '</a>');
+        setCurrent("Price", realm, subid);
 
         var getcount = mapped[url].history.length;
 
@@ -1610,7 +1614,7 @@ function serviceWithoutStockPrice(type, subid, choice) {
     }
 
     function post() {
-        $("[id='x" + "Price" + "current']").html('<a href="/' + realm + '/main/unit/view/' + subid + '">' + subid + '</a>');
+        setCurrent("Price", realm, subid);
 
         var change = false;
         var data = "setprice=1";
@@ -1692,7 +1696,7 @@ function mobileNetworkOperatorPrice(type, subid, choice) {
     }
 
     function post() {
-        $("[id='x" + "Price" + "current']").html('<a href="/' + realm + '/main/unit/view/' + subid + '">' + subid + '</a>');
+        setCurrent("Price", realm, subid);
 
         var change = false;
         var data = "setprice=1";
@@ -1777,7 +1781,7 @@ function servicePrice(type, subid, choice) {
     });
 
     function phase() {
-        $("[id='x" + "Price" + "current']").html('<a href="/' + realm + '/main/unit/view/' + subid + '">' + subid + '</a>');
+        setCurrent("Price", realm, subid);
 
         var getcount = mapped[url].history.length * 2;
 
@@ -1792,7 +1796,7 @@ function servicePrice(type, subid, choice) {
     }
 
     function post() {
-        $("[id='x" + "Price" + "current']").html('<a href="/' + realm + '/main/unit/view/' + subid + '">' + subid + '</a>');
+        setCurrent("Price", realm, subid);
 
         var change = false;
         var data = "setprice=1";
@@ -1878,7 +1882,7 @@ function retailPrice(type, subid, choice) {
     });
 
     function phase() {
-        $("[id='x" + "Price" + "current']").html('<a href="/' + realm + '/main/unit/view/' + subid + '">' + subid + '</a>');
+        setCurrent("Price", realm, subid);
 
         if (choice[0] === 2 || choice[0] === 3 || choice[0] === 4 || choice[0] === 5 || choice[0] === 7 || choice[0] === 8) {
 
@@ -1902,7 +1906,7 @@ function retailPrice(type, subid, choice) {
     }
 
     function post() {
-        $("[id='x" + "Price" + "current']").html('<a href="/' + realm + '/main/unit/view/' + subid + '">' + subid + '</a>');
+        setCurrent("Price", realm, subid);
 
         var change = false;
         var data = "action=setprice";
@@ -2016,7 +2020,7 @@ function energyPolicy(type, subid, choice) {
     //["-", "Corp.", "Company", "City", "Region", "World"]
 
     function post() {
-        $("[id='x" + "Policy" + "current']").html('<a href="/' + realm + '/main/unit/view/' + subid + '">' + subid + '</a>');
+        setCurrent("Policy", realm, subid);
         var change = false;
         var policy = -1;
 
@@ -2056,7 +2060,7 @@ function salePolicy(type, subid, choice) {
     });
 
     function post() {
-        $("[id='x" + "Policy" + "current']").html('<a href="/' + realm + '/main/unit/view/' + subid + '">' + subid + '</a>');
+        setCurrent("Policy", realm, subid);
         var change = false;
 
         for (var i = 0; i < mapped[url].price.length; i++) {
@@ -2112,7 +2116,7 @@ function mobileNetworkOperatorSupply(type, subid, choice) {
     });
 
     function post() {
-        $("[id='x" + "Supply" + "current']").html('<a href="/' + realm + '/main/unit/view/' + subid + '">' + subid + '</a>');
+        setCurrent("Supply", realm, subid);
         //["-", "Zero", "Required +3%", "Remove", "Required +10%", "Required +30%", "Required +100%"]
         if (choice[0] === 3) {
             var data = 'destroy=1';
@@ -2201,7 +2205,7 @@ function prodSupply(type, subid, choice) {
     });
 
     function phase() {
-        $("[id='x" + "Supply" + "current']").html('<a href="/' + realm + '/main/unit/view/' + subid + '">' + subid + '</a>');
+        setCurrent("Supply", realm, subid);
 
         if (choice[0] >= 2 && !mapped[url].isProd && choice[0] !== 4) {
             xGet(url2, "consume", false, function () {
@@ -2213,7 +2217,7 @@ function prodSupply(type, subid, choice) {
     }
 
     function post() {
-        $("[id='x" + "Supply" + "current']").html('<a href="/' + realm + '/main/unit/view/' + subid + '">' + subid + '</a>');
+        setCurrent("Supply", realm, subid);
 
         if (choice[0] === 4) {
             var data = 'destroy=1';
@@ -2316,7 +2320,7 @@ function storeSupply(type, subid, choice) {
     var reports = [];
 
     function phase() {
-        $("[id='x" + "Supply" + "current']").html('<a href="/' + realm + '/main/unit/view/' + subid + '">' + subid + '</a>');
+        setCurrent("Supply", realm, subid);
         if (choice[1] >= 4 || choice[2] >= 1) {
             getcount += mapped[url].img.length;
             for (var i = 0; i < mapped[url].img.length; i++) {
@@ -2332,7 +2336,7 @@ function storeSupply(type, subid, choice) {
     }
 
     function post() {
-        $("[id='x" + "Supply" + "current']").html('<a href="/' + realm + '/main/unit/view/' + subid + '">' + subid + '</a>');
+        setCurrent("Supply", realm, subid);
 
         var change = [];
 
@@ -2459,7 +2463,7 @@ function salary(type, subid, choice) {
 
     //choice[1]: ["min 80% max 500%", "max 500%", "min 80%", "No bound", "min 100%"]
     function post() {
-        $("[id='x" + "Salary" + "current']").html('<a href="/' + realm + '/main/unit/view/' + subid + '">' + subid + '</a>');
+        setCurrent("Salary", realm, subid);
         var change = false;
 
         if (mapped[url].salaryNow === 0) {
@@ -2615,7 +2619,7 @@ function holiday(type, subid, choice) {
     });
 
     function phase() {
-        $("[id='x" + "Holiday" + "current']").html('<a href="/' + realm + '/main/unit/view/' + subid + '">' + subid + '</a>');
+        setCurrent("Holiday", realm, subid);
 
         //[["-", "Holiday", "Working", "Stock"]]
         if (choice[0] === 3 && mapped[urlMain].isStore) {
@@ -2634,7 +2638,7 @@ function holiday(type, subid, choice) {
     }
 
     function post() {
-        $("[id='x" + "Holiday" + "current']").html('<a href="/' + realm + '/main/unit/view/' + subid + '">' + subid + '</a>');
+        setCurrent("Holiday", realm, subid);
 
         var holiday = true;
 
@@ -2697,7 +2701,7 @@ function training(type, subid, choice) {
     var expectedSkill = 0;
 
     function phase() {
-        $("[id='x" + "Training" + "current']").html('<a href="/' + realm + '/main/unit/view/' + subid + '">' + subid + '</a>');
+        setCurrent("Training", realm, subid);
 
         if (choice[0] === 3 && mapped[url].form.length) {
             xContract(urlValue, "employees=" + mapped[url].employees + "&weeks=4", function (data) {
@@ -2713,7 +2717,7 @@ function training(type, subid, choice) {
     }
 
     function post() {
-        $("[id='x" + "Training" + "current']").html('<a href="/' + realm + '/main/unit/view/' + subid + '">' + subid + '</a>');
+        setCurrent("Training", realm, subid);
 
         var change = false;
 
@@ -3015,7 +3019,7 @@ function buyEquipment(type, subid, resultEquipNum, choice) {
         }
 
         if (equipWear > 0 && (h < offer.high.length || n < offer.inc.length)) {
-            postMessage("No equipment on the market with a quality higher than required. Could not change subdivision <a href=" + urlMain + ">" + subid + "</a>");
+            postMessage("No equipment on the market with a quality higher than required. Could not change subdivision <a href=" + getUrlUnitMainPage(realm, subid) + ">" + subid + "</a>");
         }
 
 
@@ -3058,6 +3062,22 @@ function buyEquipment(type, subid, resultEquipNum, choice) {
 
 }
 
+function getUrlUnitMainPage(realm, subid) {
+    return "/" + realm + "/main/unit/view/" + subid;
+}
+
+function getUrlMain(realm, subid) {
+    return "/api/" + realm + "/main/unit/info?id=" + subid + "&format=json";
+}
+
+function getUrlSalaryWithForm(realm, subid) {
+    return "/api/" + realm + "/main/unit/employee/info?id=" + subid + "&tpl=unit%2Fsummary%2Fmodal%2Femployee&employee_required=0&app=adapter_vrt&format=html";
+}
+
+function getUrlEquipmentOffersWithForm(realm, subid, sourceType, maxPriceTotal) {
+    return "/api/" + realm + "/main/unit/equipment/offers?id=" + subid + "&supplier_type=" + sourceType + "&total_price_to=" + maxPriceTotal + "&tpl=unit%2Fequipment%2Foffers&type=equipment&quantity_from=1&pagesize=5000&ajax=1&app=adapter_vrt&format=html&wrap=0";
+}
+
 function equipment(type, subid, choice) {
 
     var url = "/" + realm + "/window/unit/equipment/" + subid;
@@ -3095,7 +3115,7 @@ function equipment(type, subid, choice) {
     }
 
     function phase2() {
-        $("[id='x" + "Equipment" + "current']").html('<a href="/' + realm + '/main/unit/view/' + subid + '">' + subid + '</a>');
+        setCurrent("Equipment", realm, subid);
 
         for (var i = 0; i < mapped[urlEquipment].subid.length; i++) {
             if (mapped[urlEquipment].subid[i] === subid) {
@@ -3172,7 +3192,7 @@ function equipment(type, subid, choice) {
     }
 
     function post() {
-        $("[id='x" + "Equipment" + "current']").html('<a href="/' + realm + '/main/unit/view/' + subid + '">' + subid + '</a>');
+        setCurrent("Equipment", realm, subid);
 
         var equipWear = 0;
         // console.log('choice[1] = ' + choice[1]);
@@ -3358,11 +3378,11 @@ function equipment(type, subid, choice) {
             }
 
             if (equipWear > 0 && (h < offer.high.length || n < offer.inc.length)) {
-                postMessage("No equipment on the market with a quality higher than required. Could not repair subdivision <a href=" + urlMain + ">" + subid + "</a>");
+                postMessage("No equipment on the market with a quality higher than required. Could not repair subdivision <a href=" + getUrlUnitMainPage(realm, subid) + ">" + subid + "</a>");
             } else if (equipWear > 0) {
-                postMessage("Could not repair subdivision <a href=" + urlMain + ">" + subid + "</a>");
+                postMessage("Could not repair subdivision <a href=" + getUrlUnitMainPage(realm, subid) + ">" + subid + "</a>");
             } else if (qualEst < qualReq && n === offer.inc.length) {
-                postMessage("Quality lower then required! Could not repair subdivision <a href=" + urlMain + ">" + subid + "</a>");
+                postMessage("Quality lower then required! Could not repair subdivision <a href=" + getUrlUnitMainPage(realm, subid) + ">" + subid + "</a>");
             }
 
         } else if (choice[0] === 2 && equipWear !== 0) {
@@ -3507,7 +3527,7 @@ function equipment(type, subid, choice) {
             }
 
             if (i === offer.length) {
-                postMessage("No equipment on the market with a quality of 2.00. Could not repair subdivision <a href=" + urlMain + ">" + subid + "</a>");
+                postMessage("No equipment on the market with a quality of 2.00. Could not repair subdivision <a href=" + getUrlUnitMainPage(realm, subid) + ">" + subid + "</a>");
             }
 
         }
@@ -3561,7 +3581,7 @@ function technology(type, subid, choice) {
     });
 
     function post() {
-        $("[id='x" + "Technology" + "current']").html('<a href="/' + realm + '/main/unit/view/' + subid + '">' + subid + '</a>');
+        setCurrent("Technology", realm, subid);
         var change = false;
 
         if (choice[0] === 1) {
@@ -3609,7 +3629,7 @@ function politicAgitation(type, subid, choice) {
     });
 
     function phase() {
-        $("[id='x" + "Politics" + "current']").html('<a href="/' + realm + '/main/unit/view/' + subid + '">' + subid + '</a>');
+        setCurrent("Politics", realm, subid);
 
         var getcount = 0;
 
@@ -3626,7 +3646,7 @@ function politicAgitation(type, subid, choice) {
 
 
     function post() {
-        $("[id='x" + "Politics" + "current']").html('<a href="/' + realm + '/main/unit/view/' + subid + '">' + subid + '</a>');
+        setCurrent("Politics", realm, subid);
 
         for (var artid in mapped[urlAjax]) {
             if (mapped[urlAjax][artid].symbol === "agitation_1.gif" && numberfy(mapped[urlAjax][artid].size) === mapped[url].size) {
@@ -3652,7 +3672,7 @@ function prodBooster(type, subid, choice) {
     });
 
     function phase() {
-        $("[id='x" + "Solars" + "current']").html('<a href="/' + realm + '/main/unit/view/' + subid + '">' + subid + '</a>');
+        setCurrent("Solars", realm, subid);
 
         var getcount = 0;
 
@@ -3678,7 +3698,7 @@ function prodBooster(type, subid, choice) {
 
 
     function post() {
-        $("[id='x" + "Solars" + "current']").html('<a href="/' + realm + '/main/unit/view/' + subid + '">' + subid + '</a>');
+        setCurrent("Solars", realm, subid);
 
         for (var artid in mapped[urlAjax]) {
             if (mapped[urlAjax][artid].symbol === "20221659.gif" && numberfy(mapped[urlAjax][artid].size) === mapped[url].size) {
@@ -3711,7 +3731,6 @@ function research(type, subid, choice) {
     var urlUnit = "/" + realm + "/window/unit/view/" + subid + "/set_experemental_unit";
     var urlForecast = "/" + realm + "/ajax/unit/forecast";
     var urlSalary = "/" + realm + "/window/unit/employees/engage/" + subid;
-    var urlMain = "/" + realm + "/main/unit/view/" + subid + "?old";
 
     xGet(urlResearch, "research", false, function () {
         prephase();
@@ -3754,14 +3773,14 @@ function research(type, subid, choice) {
     }
 
     function phase() {
-        $("[id='x" + "Research" + "current']").html('<a href="/' + realm + '/main/unit/view/' + subid + '">' + subid + '</a>');
+        setCurrent("Research", realm, subid);
 
         if (choice[0] === 1 && mapped[urlResearch].isFree) {
             xGet(urlManager, "manager", false, function () {
                 var managerIndex = getManagerIndex("qa-research");
                 var manager = mapped[urlManager].base[managerIndex] + mapped[urlManager].bonus[managerIndex];
                 xPost(urlProject, "industry=" + mapped[urlResearch].industry + "&unit_type=" + mapped[urlResearch].unittype, function (data) {
-                    $("[id='x" + "Research" + "current']").html('<a href="/' + realm + '/main/unit/view/' + subid + '">' + subid + '</a>');
+                    setCurrent("Research", realm, subid);
                     var nextLevel = 100;
                     if ($(data).find('select[name="level"] > option').length > 0) {
                         var opt = $(data).find('select[name="level"]');
@@ -3790,7 +3809,7 @@ function research(type, subid, choice) {
                         } else {
                             var data2 = "industry=" + mapped[urlResearch].industry + "&unit_type=" + mapped[urlResearch].unittype + "&level=" + nextLevel + "&create=Invent";
                             xPost("/" + realm + "/window/unit/view/" + subid + "/project_create", data2, function (resultData) {
-                                $("[id='x" + "Research" + "current']").html('<a href="/' + realm + '/main/unit/view/' + subid + '">' + subid + '</a>');
+                                setCurrent("Research", realm, subid);
                                 postphase();
                             });
                         }
@@ -3869,7 +3888,7 @@ function research(type, subid, choice) {
             if (mapped[urlResearch].curIndex !== favindex) {
                 var data = "selectedHypotesis=" + favid + "&selectIt=Select+a+hypothesis";
                 xPost(urlResearch, data, function () {
-                    $("[id='x" + "Research" + "current']").html('<a href="/' + realm + '/main/unit/view/' + subid + '">' + subid + '</a>');
+                    setCurrent("Research", realm, subid);
                     postphaseStage2And3(choice[4]);
                 });
             } else {
@@ -3878,14 +3897,14 @@ function research(type, subid, choice) {
 
         } else if (choice[0] === 1 && (mapped[urlResearch].isAbsent || mapped[urlResearch].isFactory)) {
             xGet(urlUnit, "experimentalunit", false, function () {
-                $("[id='x" + "Research" + "current']").html('<a href="/' + realm + '/main/unit/view/' + subid + '">' + subid + '</a>');
+                setCurrent("Research", realm, subid);
 
                 var effi = [];
                 var contractcount = mapped[urlUnit].id.length;
                 for (var i = 0; i < mapped[urlUnit].id.length; i++) {
                     (function (i) {
                         xContract(urlForecast, {"unit_id": mapped[urlUnit].id[i]}, function (data) {
-                            $("[id='x" + "Research" + "current']").html('<a href="/' + realm + '/main/unit/view/' + subid + '">' + subid + '</a>');
+                            setCurrent("Research", realm, subid);
                             effi.push({
                                 "id": mapped[urlUnit].id[i],
                                 "efficiency": numberfy(data.productivity),
@@ -3902,7 +3921,7 @@ function research(type, subid, choice) {
                 }
 
                 function post() {
-                    $("[id='x" + "Research" + "current']").html('<a href="/' + realm + '/main/unit/view/' + subid + '">' + subid + '</a>');
+                    setCurrent("Research", realm, subid);
 
                     var efficient = 0;
                     var index = -1;
@@ -3919,7 +3938,7 @@ function research(type, subid, choice) {
                     } else {
                         var data = "unit=" + effi[index].id + "&next=Select";
                         xPost(urlUnit, data, function () {
-                            $("[id='x" + "Research" + "current']").html('<a href="/' + realm + '/main/unit/view/' + subid + '">' + subid + '</a>');
+                            setCurrent("Research", realm, subid);
                             postphaseStage2And3(choice[5]);
                         });
                     }
@@ -3938,11 +3957,11 @@ function research(type, subid, choice) {
                 var changed = false;
                 if ((choice[2] === 1 || choice[2] === 3) && mapped[urlSalary].employees < mapped[urlResearch].scientistsRequired) {
                     mapped[urlSalary].form.find("#quantity").val(mapped[urlResearch].scientistsRequired);
-                    postMessage("Laboratory <a href=" + urlMain + ">" + subid + "</a> worker num changed from " + mapped[urlSalary].employees + " to " + mapped[urlResearch].scientistsRequired + ".");
+                    postMessage("Laboratory <a href=" + getUrlUnitMainPage(realm, subid) + ">" + subid + "</a> worker num changed from " + mapped[urlSalary].employees + " to " + mapped[urlResearch].scientistsRequired + ".");
                     changed = true;
                 } else if ((choice[2] === 2 || choice[2] === 3) && mapped[urlSalary].employees > mapped[urlResearch].scientistsRequired) {
                     mapped[urlSalary].form.find("#quantity").val(mapped[urlResearch].scientistsRequired);
-                    postMessage("Laboratory <a href=" + urlMain + ">" + subid + "</a> worker num changed from " + mapped[urlSalary].employees + " to " + mapped[urlResearch].scientistsRequired + ".");
+                    postMessage("Laboratory <a href=" + getUrlUnitMainPage(realm, subid) + ">" + subid + "</a> worker num changed from " + mapped[urlSalary].employees + " to " + mapped[urlResearch].scientistsRequired + ".");
                     changed = true;
                 }
                 var resultEquipNum = mapped[urlResearch].scientistsRequired * 10;
@@ -3952,7 +3971,7 @@ function research(type, subid, choice) {
                     });
                 } else {
                     if (mapped[urlSalary].employees < mapped[urlResearch].scientistsRequired) {
-                        postMessage("Laboratory <a href=" + urlMain + ">" + subid + "</a> contains fewer(" + mapped[urlSalary].employees + ") scientists than necessary(" + mapped[urlResearch].scientistsRequired + ").");
+                        postMessage("Laboratory <a href=" + getUrlUnitMainPage(realm, subid) + ">" + subid + "</a> contains fewer(" + mapped[urlSalary].employees + ") scientists than necessary(" + mapped[urlResearch].scientistsRequired + ").");
                     }
                     buyEquipment(type, subid, resultEquipNum, choice[3]);
                 }
@@ -3972,7 +3991,7 @@ function research(type, subid, choice) {
                     var newWorkerNum = mapped[urlResearch].scientistsRequired * multiplier[multiplierIdx];
                     if (mapped[urlSalary].employees !== newWorkerNum) {
                         mapped[urlSalary].form.find("#quantity").val(newWorkerNum);
-                        postMessage("Laboratory <a href=" + urlMain + ">" + subid + "</a> worker num changed from " + mapped[urlSalary].employees + " to " + newWorkerNum + " (" + multiplierText[multiplierIdx] + ").");
+                        postMessage("Laboratory <a href=" + getUrlUnitMainPage(realm, subid) + ">" + subid + "</a> worker num changed from " + mapped[urlSalary].employees + " to " + newWorkerNum + " (" + multiplierText[multiplierIdx] + ").");
                         changed = true;
                     }
                     var resultEquipNum = newWorkerNum * 10;
@@ -4025,7 +4044,7 @@ function wareSupply(type, subid, choice, good) {
     }
 
     function phase() {
-        $("[id='x" + "Supply" + "current']").html('<a href="/' + realm + '/main/unit/view/' + subid + '">' + subid + '</a>');
+        setCurrent("Supply", realm, subid);
 
         var contract = mapped[url].contract.concat(mapped[url].contractAdd);
         var id = mapped[url].id.concat(mapped[url].idAdd);
@@ -4067,7 +4086,7 @@ function wareSupply(type, subid, choice, good) {
     var deletestring = "contractDestroy=1";
 
     function post() {
-        $("[id='x" + "Supply" + "current']").html('<a href="/' + realm + '/main/unit/view/' + subid + '">' + subid + '</a>');
+        setCurrent("Supply", realm, subid);
 
         var supplier = [];
         var j = 0;
@@ -4539,7 +4558,7 @@ function advertisement(type, subid, choice) {
     }
 
     function post() {
-        $("[id='x" + "Ads" + "current']").html('<a href="/' + realm + '/main/unit/view/' + subid + '">' + subid + '</a>');
+        setCurrent("Ads", realm, subid);
 
         var data = "";
         var budget = 0;
@@ -4584,7 +4603,7 @@ function unitSizeExtend(type, subid, choice) {
     var urlMain = "/" + realm + "/main/unit/view/" + subid + "?old";
     var urlSize = "/" + realm + "/window/unit/upgrade/" + subid;
 
-    $("[id='x" + "Size" + "current']").html('<a href="/' + realm + '/main/unit/view/' + subid + '">' + subid + '</a>');
+    setCurrent("Size", realm, subid);
     if (choice[0] === 1) {
         xGet(urlMain, "main", false, function () {
             if (!mapped[urlMain].extendInProgress) {
@@ -4604,7 +4623,7 @@ function unitSizeExtend(type, subid, choice) {
     }
 
     function post() {
-        $("[id='x" + "Size" + "current']").html('<a href="/' + realm + '/main/unit/view/' + subid + '">' + subid + '</a>');
+        setCurrent("Size", realm, subid);
 
         xPost("/" + realm + "/window/unit/upgrade/" + subid, "upgrade%5Bbound%5D=" + mapped[urlSize].id[0], function () {
             xTypeDone(type);
@@ -4635,7 +4654,7 @@ function wareSize(type, subid, choice) {
     }
 
     function phase() {
-        $("[id='x" + "Size" + "current']").html('<a href="/' + realm + '/main/unit/view/' + subid + '">' + subid + '</a>');
+        setCurrent("Size", realm, subid);
 
         if (mapped[url].full < min || mapped[url].full > max) {
 
@@ -4650,7 +4669,7 @@ function wareSize(type, subid, choice) {
     }
 
     function post() {
-        $("[id='x" + "Size" + "current']").html('<a href="/' + realm + '/main/unit/view/' + subid + '">' + subid + '</a>');
+        setCurrent("Size", realm, subid);
 
         if (mapped[url].size < 10) {
             mapped[url].size = mapped[url].size * 1000;
@@ -5509,7 +5528,6 @@ function XioMaintenance(subids, allowedPolicies) {
 
     }
 
-
 }
 
 function XioGenerator(subids) {
@@ -6012,7 +6030,7 @@ function calcBaseRetailPrice2(myQuality, localPrice, localQuality) {
 function topManagerStats() {
     var url = urlManager;
     var subid = numberfy(document.URL.match(/(view\/?)\d+/)[0].split("/")[1]);
-    var here = "/api/" + realm + "/main/unit/info?id=" + subid + "&format=json";
+    var here = getUrlMain(realm, subid);
 
     var getcount = 2;
     xGet(here, "main", true, function () {
